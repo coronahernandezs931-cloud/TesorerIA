@@ -1,8 +1,8 @@
 #!/bin/bash
 # Despliega TreasuryGuard + SAC de MXNe en testnet, da de alta proveedores y fondea la bóveda.
 set -e
-export PATH=$HOME/.local/bin:$PATH
-ST=/mnt/c/Users/coron/Downloads/ProyGoya/tesoreria/state
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+ST="$(cd "$(dirname "$0")/../state" && pwd)"
 j() { python3 -c "import json,sys;d=json.load(open('$1'));print(eval(sys.argv[1]))" "$2"; }
 OWNER_S=$(j $ST/wallets.secret.json "d['owner']"); TREAS_S=$(j $ST/wallets.secret.json "d['treasury']")
 OWNER=$(j $ST/public_state.json "d['accounts']['owner']"); AGENT=$(j $ST/public_state.json "d['accounts']['agent']")

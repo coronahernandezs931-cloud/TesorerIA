@@ -697,12 +697,15 @@ impl TreasuryGuard {
         p
     }
 
-    /// Pago fiscal con retención automática (ej. IVA 4% fletes o ISR/IVA honorarios):
-    /// transfiere el neto al proveedor autorizado y segrega la retención hacia la bóveda fiscal.
+    /// Pago fiscal con retención automática sobre base antes de IVA (LISR / LIVA México, ej. 4% IVA
+    /// en fletes o retenciones de ISR/IVA en honorarios/RESICO calculadas sobre el `tax_base` / SubTotal
+    /// del CFDI y nunca sobre el IVA trasladado): transfiere el neto (`gross_amount - retained`) al
+    /// proveedor autorizado y segrega la retención (`retained`) hacia la bóveda fiscal (`tax_vault`).
     pub fn pay_with_withholding(
         env: Env,
         supplier: Address,
         gross_amount: i128,
+        tax_base: i128,
         withholding_bps: u32,
         tax_vault: Address,
         invoice: String,
@@ -712,7 +715,12 @@ impl TreasuryGuard {
         require_not_paused(&env);
         bump(&env);
 
-        if gross_amount <= 0 || gross_amount > cfg.approval_threshold || tax_vault == supplier {
+        if gross_amount <= 0
+            || tax_base <= 0
+            || tax_base > gross_amount
+            || gross_amount > cfg.approval_threshold
+            || tax_vault == supplier
+        {
             panic_with_error!(&env, Error::InvalidAmount);
         }
         if withholding_bps == 0 || withholding_bps > 3_500 {
@@ -726,7 +734,7 @@ impl TreasuryGuard {
             panic_with_error!(&env, Error::InsufficientFunds);
         }
 
-        let retained = (gross_amount * (withholding_bps as i128)) / 10_000;
+        let retained = (tax_base * (withholding_bps as i128)) / 10_000;
         let net_amount = gross_amount - retained;
         if retained <= 0 || net_amount <= 0 {
             panic_with_error!(&env, Error::InvalidAmount);

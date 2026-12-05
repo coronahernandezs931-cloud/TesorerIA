@@ -60,6 +60,9 @@ h1{margin:0 0 6px;font-size:26px;font-weight:500;letter-spacing:-.01em}
 
   <h1>Bóveda Corporativa en Stellar Mainnet</h1>
   <p class="sub">Las 5 funciones principales de <b>TesorerIA</b> desplegadas y conectadas en vivo sobre <b>Stellar Public Mainnet</b> (<code>TreasuryMainnet</code> y <code>TreasuryMainnetOps</code>) con XLM reales vía SAC.</p>
+  <div id="roBanner" hidden style="margin:0 0 18px;padding:10px 14px;border:1px solid #cfe0fa;border-radius:8px;background:#e6eefa;color:#123d7d;font-size:13.5px">
+    <b>Vista pública de auditoría</b> · Saldos y transacciones consultados en vivo desde Stellar Public Mainnet RPC. Las operaciones de escritura requieren sesión del director.
+  </div>
 
   <div class="layout">
     <div class="fn-grid">
@@ -147,9 +150,16 @@ h1{margin:0 0 6px;font-size:26px;font-weight:500;letter-spacing:-.01em}
 </div>
 
 <script>
+const QS = new URLSearchParams(location.search);
+let KEY = QS.get('k');
+try { if (KEY) localStorage.setItem('tesa_k', KEY); else KEY = localStorage.getItem('tesa_k'); } catch (e) {}
+if (QS.get('k')) history.replaceState(null, '', location.pathname);
+const H = (extra = {}) => ({...(KEY ? {'x-dash-key': KEY} : {}), ...extra});
+
 async function refreshState() {
-  const r = await fetch('/api/mainnet/state');
+  const r = await fetch('/api/mainnet/state', {cache: 'no-store', headers: H()});
   const d = await r.json();
+  document.getElementById('roBanner').hidden = Boolean(d.dash);
   const c1 = document.getElementById('c1Link');
   c1.textContent = d.contract.slice(0, 7) + '…' + d.contract.slice(-5) + ' ↗';
   c1.href = 'https://stellar.expert/explorer/public/contract/' + d.contract;
@@ -186,11 +196,11 @@ async function invokeMainnet(btnId, outId, endpoint, payload) {
   try {
     const r = await fetch(endpoint, {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
+      headers: H({'Content-Type': 'application/json'}),
       body: JSON.stringify(payload)
     });
     const d = await r.json();
-    if (!d.ok) throw new Error(d.error || 'Fallo en Mainnet');
+    if (!r.ok || !d.ok) throw new Error(r.status === 401 ? 'No autorizado (requiere llave del director)' : (d.error || 'Fallo en Mainnet'));
     out.innerHTML = `✓ Confirmada en ${d.seconds}s · <a href="${d.explorer}" target="_blank" rel="noopener" style="color:var(--hue);font-family:var(--mono)">${d.hash.slice(0,12)}… ↗</a>`;
     await refreshState();
   } catch (e) {

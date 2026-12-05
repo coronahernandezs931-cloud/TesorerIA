@@ -1,58 +1,140 @@
 # TesorerIA
 
-**Demo pública en vivo:** [**https://tesoreria.lat**](https://tesoreria.lat) · **Stellar Mainnet en vivo:** [**tesoreria.lat/mainnet**](https://tesoreria.lat/mainnet) ([`docs/mainnet.md`](docs/mainnet.md)) · Reto del Jurado: [`tesoreria.lat/reto`](https://tesoreria.lat/reto) · SEP-1: [`tesoreria.lat/.well-known/stellar.toml`](https://tesoreria.lat/.well-known/stellar.toml)
+> **Let AI agents pay suppliers for small businesses in Mexico, within on-chain Soroban rules no agent can bypass.**
 
-El candado antifraude de tus pagos: **la voz sugiere, el contrato manda, la factura respalda.**
-Tesorera digital por voz para PyMEs sobre **Stellar + Soroban** con validación de facturas SAT (CFDI), Path Payments atómicos (`MXNe → USDC`) y nómina en lote.
+[![Live App](https://img.shields.io/badge/Live_App-tesoreria.lat-0f766e?style=flat-square)](https://tesoreria.lat)
+[![Mainnet Docs](https://img.shields.io/badge/Stellar_Mainnet-docs%2Fmainnet.md-2563eb?style=flat-square)](docs/mainnet.md)
+[![Adversarial Challenge](https://img.shields.io/badge/Red--Team_Demo-tesoreria.lat%2Freto-b45309?style=flat-square)](https://tesoreria.lat/reto)
+[![Soroban Tests](https://img.shields.io/badge/Soroban_Tests-26_passing_%7C_0_warnings-15803d?style=flat-square)](contracts/)
 
-## Qué lanzamos el 27 de noviembre (Ship It: Builder Challenge)
+**[Read in English](#-overview-english)** · **[Leer en Español](#-resumen-español)**
 
-Al cierre del **27 de noviembre de 2026** lanzamos **TesorerIA v1 en producción sobre Stellar**:
+---
 
-1. **Contrato inteligente `TreasuryGuard` en Stellar Mainnet** (hoy activo en Testnet v2: [`CBTYXTKM3MQ47G4GG6U6YCDU5WHVPYLCSRC4NZY6SWWSNRVUJF4MDAF2`](https://stellar.expert/explorer/testnet/contract/CBTYXTKM3MQ47G4GG6U6YCDU5WHVPYLCSRC4NZY6SWWSNRVUJF4MDAF2) y **v4 financiero con 24 tests unitarios y 0 warnings**: [`CCFOB4PWZMTZZMWVZ5RP5YGJPKP57NF7W4OJHBXAPJ3INVIGWXY7WGB2`](https://stellar.expert/explorer/testnet/contract/CCFOB4PWZMTZZMWVZ5RP5YGJPKP57NF7W4OJHBXAPJ3INVIGWXY7WGB2)) con reglas on-chain: lista blanca de proveedores, tope por transacción, límite diario global, umbral de firma humana (>50,000), candado anti-doble pago por folio fiscal (UUID del SAT), *circuit breaker* (`pause_vault`/`unpause_vault`), pagos atómicos en lote (`batch_pay`), barrido con protección de solvencia (`withdraw_reserve`), pagos programados con *timelock* (`schedule_payment`/`execute_scheduled`), expiración de retenidos (`expire_payment`), retención fiscal automática ISR/IVA (`pay_with_withholding`), parcialidades en escrow con anticipo (`open_installment_plan`/`pay_installment`), aplicación de notas de crédito CFDI de egreso (`settle_with_credit_note`), pronto pago con barrido de ahorro (`pay_early_discounted`) y dispersión compartida por centro de costos (`split_cost_center_pay`).
-2. **Aplicación web pública en vivo** ([`tesoreria.lat`](https://tesoreria.lat)): tablero de tesorería con verificación directa de eventos Soroban RPC, soporte de memo personalizado en transacciones, validación CFDI/69-B, aprobación móvil por QR y **Reto del Jurado (`/reto`)**.
-3. **Agente de voz Tesa (Retell AI)** + **3 rieles nativos de Stellar** (Soroban, Path Payments DEX y nómina en lote) + estándares **SEP-1** (`/.well-known/stellar.toml`) y **SEP-2** (`/federation`).
-4. **Video Demo Oficial (YouTube):** [**Ver Demo de TesorerIA en YouTube**](https://www.youtube.com/watch?v=trMrPiDqwtA)
-5. **Contrato `TreasuryStreams` v1 en Stellar Testnet** ([`CCMAXTSQZM2ECPI5V2CDUL6TS26FHDP76DVQTT6PAEJG2IB2RM4DGWRU`](https://stellar.expert/explorer/testnet/contract/CCMAXTSQZM2ECPI5V2CDUL6TS26FHDP76DVQTT6PAEJG2IB2RM4DGWRU)): motor complementario con 25 funciones on-chain para nómina continua, aguinaldo/finiquito LFT, fianzas con *slashing*, factoraje inverso, provisiones IVA/ISR/IMSS/PTU, cartas de crédito y coberturas FX.
-6. **Contrato `TreasuryCredit` v1 en Stellar Testnet** ([`CA3KEIPQVDIKYDP4CERW5U7S2BXVC3CAF3BFV22UTBTLLHCG27BL5G6V`](https://stellar.expert/explorer/testnet/contract/CA3KEIPQVDIKYDP4CERW5U7S2BXVC3CAF3BFV22UTBTLLHCG27BL5G6V)): 25 funciones on-chain adicionales para líneas de crédito revolvente, tramos CETES, pedimentos aduanales IGI, *earnouts* M&A, dividendos con retención ISR, pólizas de seguro, *Fondo de Ahorro*, tarifa eléctrica CFE y cascada de regalías.
-7. **Contrato `TreasurySettlement` v1 en Stellar Testnet** ([`CAET6RS5D34CUGOAVQC54KS3ALPXBBV7OPOJM2YEBNOXQEL6XMSYG7CL`](https://stellar.expert/explorer/testnet/contract/CAET6RS5D34CUGOAVQC54KS3ALPXBBV7OPOJM2YEBNOXQEL6XMSYG7CL)): 25 funciones on-chain para compensación SPEI, arrendamiento financiero, certificados de depósito (warrants), avío agrícola, adquirencia POS, Predial/ISN y caps legales.
-8. **Contrato `TreasuryTrade` v1 en Stellar Testnet** ([`CBYHTLRHAACRM4W4OG5HRD3D4MUOAOBSLCDXDVYEQV2C5IKYTEQ4XGMN`](https://stellar.expert/explorer/testnet/contract/CBYHTLRHAACRM4W4OG5HRD3D4MUOAOBSLCDXDVYEQV2C5IKYTEQ4XGMN)): 25 funciones on-chain para factoraje de exportación, maquila IMMEX, rentas industriales FIBRA, energía solar PPA/CEL, licitaciones públicas, ferrocarril intermodal, CONAGUA y prevalidación CAAAREM.
+## 🌐 Overview (English)
 
-*(Nota de transparencia: en la demo de Testnet los activos MXNe/USDC son de prueba y la consulta al SAT/lista 69-B es simulada.)*
+Small and mid-sized businesses (SMBs) in Mexico lose money and hours every week to manual supplier payments, duplicate XML invoices (*CFDI 4.0*), tax-blacklisted shell vendors (*SAT Art. 69-B*), and social-engineering "we changed our bank account" fraud. Giving an AI voice or workflow agent direct access to company funds speeds up operations—but a single prompt injection, speech-to-text error, or hallucination can drain a treasury.
 
-## Dónde está cada cosa
+**TesorerIA** separates **AI intent** from **financial execution** using **Stellar + Soroban**:
+- **AI proposes, Soroban disposes:** Voice and automation agents can *request* supplier payments, inspect invoices, and prepare settlements, **never** bypass policy rules enforced on-chain by `TreasuryGuard`.
+- **Mexican Fiscal Context Built In:** Parses official Mexican **CFDI 4.0 XML** invoices, locks each 36-character SAT fiscal `UUID` on-chain so an invoice can never be paid twice, and flags irregular bank/wallet change requests before a peso leaves.
+- **Human-in-the-Loop Above Threshold:** Routine, whitelisted supplier invoices under policy limits settle automatically; high-value payments or supplier account changes freeze on-chain (`Pending`) until the business owner approves from their phone.
 
+### 🔗 Live Links & Deployed Contracts
+
+- **Live Production App & Voice Demo:** [**https://tesoreria.lat**](https://tesoreria.lat)
+- **Adversarial Prompt-Injection Challenge:** [**https://tesoreria.lat/reto**](https://tesoreria.lat/reto) *(try convincing Tesa to pay an unauthorized account)*
+- **Mainnet Architecture & Verified Transactions:** [**`docs/mainnet.md`**](docs/mainnet.md) · [**https://tesoreria.lat/mainnet**](https://tesoreria.lat/mainnet)
+- **SEP-1 (`stellar.toml`):** [**https://tesoreria.lat/.well-known/stellar.toml**](https://tesoreria.lat/.well-known/stellar.toml)
+- **Demo Video (YouTube):** [**Watch TesorerIA Demo**](https://www.youtube.com/watch?v=trMrPiDqwtA)
+
+| Network | Contract / Asset | Explorer (`stellar.expert`) | Source & Role |
+|---|---|---|---|
+| **Stellar Public Mainnet** | `TreasuryMainnet` | [`CDPDGQLX...IHBSHRS7`](https://stellar.expert/explorer/public/contract/CDPDGQLXFSKWFAPKE5OL6DUWRYLEZ3SWL5ENMXEYCZ47H7Z6IHBSHRS7) | [`contracts/treasury-mainnet`](contracts/treasury-mainnet/src/lib.rs) — Supplier whitelist, per-tx cap, daily cap & CFDI anti-double-pay lock |
+| **Stellar Public Mainnet** | `TreasuryMainnetOps` | [`CDBUJWHQ...HABQDLWC`](https://stellar.expert/explorer/public/contract/CDBUJWHQ34RJS2WLK3RUOHIPQHHT5BCMIE3JIQZPSSDBXMFJHABQDLWC) | [`contracts/treasury-mainnet-ops`](contracts/treasury-mainnet-ops/src/lib.rs) — Tax withholding split, batch disbursement & reserve sweep |
+| **Stellar Testnet** | `TreasuryGuard` *(Live App)* | [`CBTYXTKM...JF4MDAF2`](https://stellar.expert/explorer/testnet/contract/CBTYXTKM3MQ47G4GG6U6YCDU5WHVPYLCSRC4NZY6SWWSNRVUJF4MDAF2) | Active vault wired to [`tesoreria.lat`](https://tesoreria.lat) & Tesa voice agent |
+| **Stellar Testnet** | `TreasuryGuard` *(Extended)* | [`CCFOB4PW...WXY7WGB2`](https://stellar.expert/explorer/testnet/contract/CCFOB4PWZMTZZMWVZ5RP5YGJPKP57NF7W4OJHBXAPJ3INVIGWXY7WGB2) | [`contracts/treasury-guard`](contracts/treasury-guard/src/lib.rs) — Full policy vault (24 unit tests, reserve locks, circuit breaker, pre-IVA withholding) |
+| **Stellar Testnet** | `MXNe` SAC | [`CCTXGBFW...W7GYRNOI`](https://stellar.expert/explorer/testnet/contract/CCTXGBFW57Y2YCZ5K22FAK5HRUECEQR47LSPAK7NUTPFQ5JRW7GYRNOI) | Stellar Asset Contract used by `TreasuryGuard` on Testnet |
+
+### ✅ What Works Today vs. Transparent MVP Scope
+
+#### Live & On-Chain Today
+1. **Deterministic `TreasuryGuard` Policy Vault (Soroban):** Enforces supplier whitelist (`NotWhitelisted`), per-supplier transaction limit (`ExceedsTxLimit`), daily spending limit (`ExceedsDailyLimit`), owner approval threshold (`> 50,000` held as `Pending`), emergency vault pause (`VaultPaused`), solvency-protected reserve sweeps, credit-note netting, and pre-IVA (`tax_base`) tax withholding (`pay_with_withholding`).
+2. **Cryptographic CFDI UUID Anti-Double-Pay Lock:** Every domestic invoice payment locks its SAT fiscal `UUID` in persistent Soroban contract storage (`DataKey::Invoice(uuid)`), deterministically rejecting re-submitted XMLs (`DuplicateInvoice`).
+3. **Spanish Voice & Web AI Operator ("Tesa"):** Live bidirectional voice agent via Retell AI (`create_agent.py` + `server.py`) enabling operators to inspect cash flow, audit invoices, and trigger policy-checked supplier payments in natural Mexican Spanish—while guest/red-team callers on `/reto` cannot move funds.
+4. **Mexican CFDI 4.0 XML Parser:** Reads real CFDI 4.0 XML structure (`demo_cfdi/`), extracting `Emisor`/`Receptor` RFCs, `TimbreFiscalDigital` UUID, `Serie`/`Folio`, subtotal, total, and currency, and blocking duplicate or blacklisted demo RFCs before execution.
+5. **Cross-Border FX via Stellar DEX Path Payments:** Settles USD invoices for foreign suppliers (`MXNe → USDC`) atomically via `path_payment_strict_receive` against on-chain Stellar DEX liquidity.
+6. **Supplier Account-Change Fraud Defense (`/aprobar`):** Flags unverified "we changed our bank account" requests (e.g., lookalike `@gmail.com` spoofing a supplier's corporate domain), surfaces direct phone verification for the supplier, and requires explicit director approval.
+
+#### Transparent Note: What Is Simulated or Scoped Out Today
+- **SAT Status & Art. 69-B Blacklist:** Real-time queries to the Mexican SAT web service and the full Art. 69-B *EFOS* blacklist are currently **simulated** using a local test fixture (`CFA190221R56`).
+- **SPEI Fiat Banking Settlement:** The public demo settles test `MXNe` / `USDC` on Stellar Testnet (and bounded XLM transactions on Stellar Mainnet); **live Mexican SPEI bank wire settlement (CLABE / Banxico CEP) is simulated / out of scope** until connected via a regulated ramp or pre-SPEI batch workflow.
+- **Demo Key Custody & Single Operator:** In the current hosted demo, `TreasuryGuard` uses a single `operator` key, cross-border DEX path payments sign outside the Soroban vault, and `/aprobar` signs owner approvals server-side—all directly addressed in our 30-day engineering roadmap below.
+
+### 🚀 Next 30-Day Engineering Roadmap
+
+1. **Multi-Agent Policies + Official MCP Server & Pre-Flight API**
+   - Upgrade `TreasuryGuard` on Soroban (`Map<Address, AgentPolicy>`) so an SMB owner registers multiple AI agents (voice, Claude/OpenAI via MCP, `x402`, n8n), each with independent per-payment caps, daily budgets, allowed supplier subsets, and instant on-chain revocation.
+   - Replace `mock_all_auths` with granular cryptographic Soroban authorization tests proving unregistered, revoked, and over-budget agents fail on-chain.
+   - Ship an official **MCP Server + clean REST API (`/v1/guard/check`, `/v1/payments/request`) + webhooks** so external agents and ERPs can run pre-flight policy checks without going through Retell.
+2. **Native Soroban `secp256r1` Passkey Mobile Owner & Accountant Approval**
+   - Eliminate server-held owner keys by integrating **WebAuthn Passkeys (`secp256r1` native Soroban signature verification)** in `/aprobar`, allowing business owners to sign approvals from their phone via FaceID/fingerprint with zero crypto browser extensions.
+   - Add an optional **second approver role (Accountant)** for high-value or tax-flagged invoices alongside verified supplier account-change workflows.
+3. **Real SAT / 69-B CFDI 4.0 Validation + WhatsApp/Email Pre-SPEI Shadow Mode**
+   - Upgrade CFDI 4.0 inspection (`MetodoPago` `PUE`/`PPD`, `TipoDeComprobante`, pre-IVA `SubTotal` withholding math) wired to live SAT CFDI status checks and the full official Art. 69-B blacklist.
+   - Launch a **WhatsApp/Email & Web Pre-SPEI Shadow Mode (`/sombra`)** where Mexican SMBs forward real CFDI XML batches to audit what `TreasuryGuard v2` blocks on Stellar before releasing bank transfers—exporting bank-ready payment layouts and CONTPAQi-compatible accounting entries.
+
+### 🗂️ Repository Structure & Reproducible Build
+
+```text
+TesorerIA/
+├── contracts/
+│   ├── Cargo.toml              # Lean Soroban workspace (3 production-connected crates)
+│   ├── treasury-guard/         # Core policy vault + 24 unit tests (src/lib.rs, src/test.rs)
+│   ├── treasury-mainnet/       # Compact Stellar Mainnet supplier & CFDI guard
+│   ├── treasury-mainnet-ops/   # Mainnet tax split, batch disbursement & reserve sweep
+│   ├── build.sh                # Reproducible WSL/Linux test & WASM build script
+│   └── deploy.sh               # Stellar Testnet deployment & SAC setup script
+├── server.py                   # FastAPI backend: Soroban RPC, CFDI 4.0 parser, DEX FX, voice tools
+├── create_agent.py             # Retell AI configuration & prompt rules for Tesa
+├── modal_app.py                # Serverless deployment definition (Modal -> tesoreria.lat)
+├── web/                        # Dashboard (index.html), mobile approval (aprobar.html), audit views
+├── docs/mainnet.md             # Stellar Public Mainnet contracts, call paths & live tx hashes
+├── demo_cfdi/                  # Sample CFDI 4.0 XML invoices (valid, duplicate UUID, 69-B vendor)
+├── state/public_state.json     # Public Testnet addresses, contracts & demo catalog (no secrets)
+└── herramientas/               # Local runner, Testnet setup, XML generator & E2E test suite
 ```
-tesoreria/
-├── contracts/       Contrato en Stellar (treasury-guard/src/lib.rs) y sus pruebas (test.rs)
-├── server.py        Servidor: pagos, fraude, facturas y nómina
-├── create_agent.py  Configuración de Tesa, la agente de voz
-├── modal_app.py     Publicación en Modal
-├── web/             Páginas: tablero, aprobación y reto
-├── state/           Datos que usan el servidor y el contrato
-├── demo_cfdi/       Facturas XML de ejemplo
-└── herramientas/    Scripts de apoyo (no hacen falta para usar el sistema)
+
+> *Note on Hackathon History:* Experimental satellite contracts explored during the *Ship It 2026* hackathon (`treasury-streams`, `treasury-credit`, `treasury-settlement`, `treasury-trade`) are preserved intact on the [`ship-it-2026`](https://github.com/coronahernandezs931-cloud/TesorerIA/tree/ship-it-2026) branch so `main` stays 100% focused on audited, product-connected code.
+
+```bash
+# 1. Run all Soroban contract unit tests & compile WASM (Linux / WSL)
+bash contracts/build.sh
+# -> 26 passed (24 treasury-guard + 1 treasury-mainnet + 1 treasury-mainnet-ops), 0 warnings
+
+# 2. Run the web dashboard locally (read-only mode works without private keys)
+pip install "stellar-sdk==17.*" "fastapi[standard]" requests
+uvicorn server:api --port 8787
 ```
 
-En la computadora de desarrollo hay además `documentos/`, `registros/` y `video/`.
+---
 
-## Para leer el código, en este orden
+## 🇲🇽 Resumen (Español)
 
-1. `contracts/treasury-guard/src/lib.rs`: las reglas. Empieza por `request_payment`.
-2. `contracts/treasury-guard/src/test.rs`: las pruebas de esas reglas.
-3. `server.py`: cómo se le pide un pago al contrato (`pay_domestic`).
-4. `create_agent.py`: qué puede pedir la voz.
+> **TesorerIA — Deja que tus agentes de IA paguen a proveedores en PyMEs de México, bajo reglas on-chain en Soroban que ningún agente puede saltarse.**
 
-## Herramientas
+Las PyMEs mexicanas pierden horas y dinero cada semana entre facturas XML duplicadas (*CFDI 4.0*), proveedores fantasma en lista negra (*Art. 69-B del SAT*) y el fraude clásico de *"cambiamos de cuenta bancaria"*. Conectar un agente de IA por voz o automatización acelera la operación, pero darle acceso directo al dinero es inaceptable si una alucinación o *prompt injection* puede vaciar la caja.
 
-| Archivo | Para qué | Cuidado |
-|---|---|---|
-| `herramientas/run_local.sh` | Servidor local en el puerto 8787 | Usa las cuentas reales de testnet |
-| `herramientas/gen_cfdi.py` | Facturas de ejemplo con folio nuevo | Reemplaza las de `demo_cfdi/` |
-| `herramientas/e2e_test.py` | Prueba completa | Hace pagos en testnet |
-| `herramientas/setup_stellar.py` | Crea las cuentas de prueba | `--force` reemplaza todas las llaves |
-| `herramientas/install_wsl_tools.sh` | Instala Rust y Stellar CLI en WSL | Descarga programas |
-| `create_agent.py` | Actualiza a Tesa | Modifica el agente en vivo en Retell |
+**TesorerIA** separa la **intención del agente** de la **ejecución financiera** sobre **Stellar + Soroban**:
+- **La IA propone, el contrato dispone:** Tesa (nuestra operadora por voz y web) y futuros agentes externos solo pueden *solicitar* pagos; el contrato inteligente `TreasuryGuard` valida en cadena la lista blanca, los topes y la unicidad de la factura antes de mover un centavo.
+- **Candado Fiscal CFDI 4.0:** Lee el XML del SAT, extrae el `UUID` fiscal del `TimbreFiscalDigital` y lo bloquea permanentemente en almacenamiento persistente de Soroban para impedir pagos dobles.
+- **Segundo Factor Humano en el Celular:** Pagos dentro de política se liquidan al instante; montos mayores al umbral (`> $50,000`) o alertas de cambio de cuenta quedan retenidos (`Pending`) hasta que el director autoriza desde `/aprobar`.
 
-`server.py`, `modal_app.py`, `create_agent.py`, `web/` y `state/` van en esta ubicación:
-el despliegue depende de esas rutas.
+### 🔗 Enlaces en Vivo y Contratos en Stellar
+
+- **Aplicación en producción:** [**https://tesoreria.lat**](https://tesoreria.lat)
+- **Reto Adversarial (intenta engañar a Tesa):** [**https://tesoreria.lat/reto**](https://tesoreria.lat/reto)
+- **Evidencia y Documentación Stellar Mainnet:** [**`docs/mainnet.md`**](docs/mainnet.md) · [**https://tesoreria.lat/mainnet**](https://tesoreria.lat/mainnet)
+- **Estándar SEP-1 (`stellar.toml`):** [**https://tesoreria.lat/.well-known/stellar.toml**](https://tesoreria.lat/.well-known/stellar.toml)
+- **Video Demo (YouTube):** [**Ver Demo Oficial**](https://www.youtube.com/watch?v=trMrPiDqwtA)
+- **Contratos desplegados (`stellar.expert`):**
+  - **Mainnet `TreasuryMainnet`:** [`CDPDGQLXFSKWFAPKE5OL6DUWRYLEZ3SWL5ENMXEYCZ47H7Z6IHBSHRS7`](https://stellar.expert/explorer/public/contract/CDPDGQLXFSKWFAPKE5OL6DUWRYLEZ3SWL5ENMXEYCZ47H7Z6IHBSHRS7)
+  - **Mainnet `TreasuryMainnetOps`:** [`CDBUJWHQ34RJS2WLK3RUOHIPQHHT5BCMIE3JIQZPSSDBXMFJHABQDLWC`](https://stellar.expert/explorer/public/contract/CDBUJWHQ34RJS2WLK3RUOHIPQHHT5BCMIE3JIQZPSSDBXMFJHABQDLWC)
+  - **Testnet `TreasuryGuard` (App en vivo):** [`CBTYXTKM3MQ47G4GG6U6YCDU5WHVPYLCSRC4NZY6SWWSNRVUJF4MDAF2`](https://stellar.expert/explorer/testnet/contract/CBTYXTKM3MQ47G4GG6U6YCDU5WHVPYLCSRC4NZY6SWWSNRVUJF4MDAF2)
+  - **Testnet `TreasuryGuard` (Extendido, 24 tests / 0 warnings):** [`CCFOB4PWZMTZZMWVZ5RP5YGJPKP57NF7W4OJHBXAPJ3INVIGWXY7WGB2`](https://stellar.expert/explorer/testnet/contract/CCFOB4PWZMTZZMWVZ5RP5YGJPKP57NF7W4OJHBXAPJ3INVIGWXY7WGB2)
+
+### ✅ Qué Funciona Hoy vs. Nota de Transparencia
+
+- **Funcionando hoy on-chain y en vivo:**
+  - Reglas deterministas en `TreasuryGuard` (lista blanca de proveedores, tope por operación, límite diario, umbral de firma del director, candado anti-doble pago por `UUID` CFDI, pausa de emergencia y retención fiscal sobre `SubTotal` antes de IVA en `pay_with_withholding`).
+  - Agente telefónico y web en español mexicano (**Tesa** con Retell AI) conectado a herramientas reales del servidor y bloqueos on-chain verificables en `/api/chain`.
+  - Lector de facturas XML **CFDI 4.0** (`demo_cfdi/`), pagos internacionales atómicos `MXNe → USDC` vía **Path Payments** en el DEX de Stellar, alerta antifraude por cambio de cuenta en `/aprobar` con verificación telefónica del proveedor y exportación contable CSV en horario `America/Mexico_City`.
+- **Nota transparente (qué es simulado hoy en el MVP):**
+  - La consulta en tiempo real al Web Service del **SAT** y el listado completo del **Art. 69-B (EFOS)** están **simulados** con datos de demostración (`CFA190221R56`).
+  - La liquidación bancaria directa por **SPEI (CLABE / CEP Banxico)** está **simulada / fuera del alcance actual**: la demo opera con activos de prueba `MXNe`/`USDC` en Stellar Testnet y transacciones acotadas en XLM sobre Stellar Mainnet.
+
+### 🚀 Hoja de Ruta de Ingeniería — Próximos 30 Días
+
+1. **Políticas Multi-Agente + Servidor MCP Oficial y API Pre-Flight:** Actualizar `TreasuryGuard` para registrar múltiples agentes de IA con presupuestos diarios, topes por pago, proveedores permitidos y revocación inmediata on-chain (con pruebas criptográficas de autorización sin `mock_all_auths`), acompañado de un **Servidor MCP oficial + API REST (`/v1/guard/check`, `/v1/payments/request`) + webhooks**.
+2. **Aprobación Móvil de Dueño y Contadora con Passkeys Nativas (`secp256r1`):** Eliminar llaves custodiadas en el servidor integrando **WebAuthn Passkeys (`secp256r1` nativo en Soroban)** en `/aprobar` para autorizar con FaceID/huella desde el celular sin extensiones cripto, sumando doble firma opcional de la **Contadora** y verificación reforzada de cambio de cuenta.
+3. **Validación Real SAT / 69-B + Modo Sombra Pre-SPEI por WhatsApp y Correo:** Conectar validación real de estatus CFDI 4.0 (`PUE`/`PPD`, `TipoDeComprobante`, retenciones sobre subtotal) y lista oficial 69-B completa, lanzando un **Modo Sombra Pre-SPEI (`/sombra`)** donde cualquier PyME audite sus lotes reales de XML en Stellar antes de dispersar en su banco y descargue layouts bancarios + pólizas compatibles con CONTPAQi.

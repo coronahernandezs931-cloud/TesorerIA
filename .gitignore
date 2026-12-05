@@ -9,6 +9,13 @@ video/
 
 # Privado: el repositorio es público
 state/*secret*
+*.secret.json
+*secret*.json
+store.local.json
+.env
+.env.*
+__pycache__/
+*.pyc
 state/retell_*.json
 CONTEXTO_COMPLETO.md
 PITCH_Y_DEMO.md

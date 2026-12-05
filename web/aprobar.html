@@ -41,11 +41,12 @@ h1{font-size:22px;line-height:28px;font-weight:500;margin:20px 0 4px;letter-spac
 .btn{height:52px;border-radius:10px;border:1px solid var(--control);background:var(--surface);font:500 16px "Geist",system-ui,sans-serif;color:var(--text);cursor:pointer;transition:transform .08s,background .12s}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.call{height:44px;margin-top:14px;padding:0 14px;border-color:#b8cef2;background:#eef4fd;color:#123d7d;font-size:14.5px}
 .btn[disabled]{opacity:.6}
 .btn:focus-visible{outline:2px solid var(--hue);outline-offset:2px}
+a.btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .done{text-align:left}
 .done .fig{font-size:28px}
-.done a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .err{color:var(--negative)}
 .card .err{color:var(--negative)}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:8px}
@@ -89,7 +90,7 @@ async function init() {
         <li><span>Pago en el contrato</span><span class="num">#${esc(AP.id)}</span></li>
         <li><span>Destino</span><span><a href="${EXPL}/account/${esc(s.address)}" target="_blank" rel="noopener">${esc(s.address.slice(0, 6))}…${esc(s.address.slice(-4))}</a></span></li>
       </ul>
-      <p class="why">Al aprobar, tu llave de director firma la función <b>approve</b> del contrato y los fondos salen de la bóveda directo al proveedor. Nadie más puede liberarlos.</p>
+      <p class="why">Autorización del director requerida para liberar el pago en el contrato <b>TreasuryGuard</b>. Al confirmar, se ejecuta <b>approve</b> en Stellar y los fondos salen de la bóveda directo al proveedor.</p>
     </section>
     <div class="actions">
       <button class="btn primary" id="ok">Aprobar pago</button>
@@ -100,6 +101,8 @@ async function init() {
 }
 
 function fraudView(s) {
+  const phone = (s && s.phone) || AP.official_phone || '+52 777 318 4420';
+  const telHref = phone.replace(/[^\d+]/g, '');
   $('#main').innerHTML = `
     <h1>Alerta de posible fraude</h1>
     <p class="sub">Alguien pidió pagarle a ${esc(s.name)} en una cuenta nueva. El contrato ya lo bloqueó: no se movió dinero.</p>
@@ -109,10 +112,12 @@ function fraudView(s) {
       <ul class="kv">
         <li><span>Pidió el cambio</span><span class="err">${esc(AP.from_email)}</span></li>
         <li><span>Correo oficial</span><span>${esc(AP.official_email)}</span></li>
+        <li><span>Teléfono oficial</span><span class="num">${esc(phone)}</span></li>
         <li><span>Cuenta nueva</span><span>creada hace ${esc(AP.account_age_days)} días</span></li>
         <li><span>Monto en juego</span><span class="num">${nf2.format(AP.amount)} MXNe</span></li>
       </ul>
-      <p class="why">Antes de autorizar, llama al proveedor <b>al teléfono que ya tenías</b>, no al que viene en el correo. Si autorizas, tu llave de director agrega la cuenta nueva a la lista blanca del contrato.</p>
+      <a class="btn call" href="tel:${esc(telHref)}">Llamar al proveedor para verificar (${esc(phone)})</a>
+      <p class="why">Antes de autorizar, llama al proveedor <b>al teléfono oficial registrado en tu catálogo</b>, no al que viene en el correo. Autorización del director requerida para liberar el pago en el contrato <b>TreasuryGuard</b>.</p>
     </section>
     <div class="actions">
       <button class="btn primary" id="no">Es fraude: bloquear</button>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TesorerIA · Grupo Industrial Tlahuica</title>
-<meta name="description" content="Tesorería por voz sobre Stellar: un agente de IA paga proveedores dentro de las reglas de un contrato Soroban.">
+<meta name="description" content="Deja que tus agentes de IA paguen a tus proveedores, con reglas que ningún agente puede saltarse.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%231d5fbf' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23141414'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -56,6 +56,16 @@ button{font:inherit;color:inherit}
 .nav svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5}
 .nav .count{margin-left:auto;font-size:12px;color:var(--muted)}
 .nav .ext{margin-left:auto;color:var(--faint);font-size:12px}
+.nav button.nav-item{display:flex;align-items:center;gap:10px;width:100%;height:32px;margin-bottom:2px;padding:0 10px;border:0;background:none;border-radius:var(--radius-control);color:#3d4148;cursor:pointer;text-align:left}
+.nav button.nav-item:hover{background:var(--raised)}
+.audit-box{margin:20px 2px 0;border:1px solid var(--border);border-radius:var(--radius-control);background:var(--surface)}
+.audit-box summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;user-select:none;line-height:16px}
+.audit-box summary::-webkit-details-marker{display:none}
+.audit-box summary::after{content:"▸";font-size:12px;color:var(--faint);transition:transform .15s;flex:none}
+.audit-box[open] summary{color:var(--text);border-bottom:1px solid var(--rule)}
+.audit-box[open] summary::after{transform:rotate(90deg)}
+.audit-box .audit-body{padding:6px 6px 8px}
+.audit-box .net{padding:6px 10px 2px}
 .side-foot{margin-top:auto;padding:0 10px}
 .net{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:10px 0}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--positive);flex:none}
@@ -67,9 +77,14 @@ button{font:inherit;color:inherit}
 .linkbtn{background:none;border:0;padding:0;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
 .canvas{padding:32px 32px 48px;min-width:0}
+.demo-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 20px;padding:10px 14px;border:1px solid #cfe0fa;border-radius:var(--radius-card);background:var(--pill-hue-bg);color:var(--pill-hue-ink);font-size:13.5px;line-height:20px}
+.demo-banner .dot-b{width:7px;height:7px;border-radius:50%;background:var(--hue);flex:none}
+.demo-banner .demo-actions{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12.5px}
+.demo-banner .linkbtn{color:var(--pill-hue-ink);font-weight:500}
 .title-row{display:flex;align-items:flex-start;gap:24px;margin-bottom:24px}
 .title-row h1{margin:0;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.01em}
-.finding{margin:4px 0 0;font-size:15px;line-height:22px;color:#30343a;max-width:640px}
+.tagline{margin:4px 0 0;font-size:15px;line-height:22px;color:#1b1f24;font-weight:500;max-width:680px}
+.finding{margin:3px 0 0;font-size:13.5px;line-height:20px;color:var(--muted);max-width:680px}
 .title-actions{margin-left:auto;display:flex;align-items:center;gap:16px;flex:none}
 .stamp{font-size:12px;color:var(--muted);text-align:right;line-height:16px}
 
@@ -266,15 +281,20 @@ td:first-child .s{max-width:260px;overflow:hidden;text-overflow:ellipsis}
     <nav class="nav">
       <a href="/" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Resumen<span class="count num" id="nav-count"></span></a>
     </nav>
-    <div class="grp">En la red Stellar</div>
-    <nav class="nav">
-      <a href="/mainnet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Bóveda Mainnet<span class="pill ok" style="margin-left:auto;height:18px;font-size:11px">Real</span></a>
-      <a id="lnk-contract" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Contrato TreasuryGuard<span class="ext">↗</span></a>
-      <a id="lnk-treasury" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Cuenta de tesorería<span class="ext">↗</span></a>
-      <a href="/.well-known/stellar.toml" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg>stellar.toml<span class="ext">↗</span></a>
-    </nav>
+    <details class="audit-box" id="audit-details">
+      <summary>Verificación en Stellar (Auditoría técnica)</summary>
+      <div class="audit-body">
+        <nav class="nav" aria-label="Auditoría técnica en Stellar">
+          <a id="lnk-contract" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Contrato TreasuryGuard<span class="ext">↗</span></a>
+          <a href="/mainnet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Bóveda Mainnet<span class="pill ok" style="margin-left:auto;height:18px;font-size:11px">Real</span></a>
+          <a id="lnk-treasury" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Cuenta de tesorería<span class="ext">↗</span></a>
+          <a href="/.well-known/stellar.toml" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg>stellar.toml<span class="ext">↗</span></a>
+          <button type="button" class="nav-item" id="reto-btn"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/></svg>Reto para el jurado</button>
+        </nav>
+        <div class="net"><span class="dot" id="beat"></span><span>Stellar Testnet · ledger <span class="num" id="ledger">—</span></span></div>
+      </div>
+    </details>
     <div class="side-foot">
-      <div class="net"><span class="dot" id="beat"></span><span>Stellar Testnet · ledger <span class="num" id="ledger">—</span></span></div>
       <div class="user"><span class="av">SC</span><span>Sergio Corona<small>Director general</small></span></div>
       <p style="margin:12px 0 0"><button class="linkbtn" id="reset" data-dash>Reiniciar demo</button></p>
     </div>
@@ -288,14 +308,22 @@ td:first-child .s{max-width:260px;overflow:hidden;text-overflow:ellipsis}
     </header>
 
     <main class="canvas">
+      <div class="demo-banner" id="demo-banner" hidden role="region" aria-label="Vista pública de demostración">
+        <span class="dot-b" aria-hidden="true"></span>
+        <span>Vista pública de demostración · Habla con Tesa en vivo o explora la auditoría on-chain</span>
+        <span class="demo-actions">
+          <button type="button" class="linkbtn" data-open-audit>Verificación en Stellar</button>
+          <button type="button" class="linkbtn" data-open-reto>Reto para el jurado</button>
+        </span>
+      </div>
       <div class="title-row">
         <div>
           <h1>Tesorería de hoy</h1>
+          <p class="tagline">Deja que tus agentes de IA paguen a tus proveedores, con reglas que ningún agente puede saltarse</p>
           <p class="finding" id="finding">Cargando el estado de la bóveda…</p>
         </div>
         <div class="title-actions">
           <div class="stamp" id="stamp">—</div>
-          <button class="btn" id="reto-btn">Reto para el jurado</button>
           <button class="btn primary" id="talk"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Hablar con Tesa</span></button>
         </div>
       </div>
@@ -318,28 +346,28 @@ td:first-child .s{max-width:260px;overflow:hidden;text-overflow:ellipsis}
         </section>
 
         <section class="card vault" aria-labelledby="h-vault">
-          <div class="card-h"><h2 id="h-vault">Límite del día en el contrato</h2><span class="r" id="vault-day">Hoy</span></div>
+          <div class="card-h"><h2 id="h-vault">Política de gasto diario</h2><span class="r" id="vault-day">Hoy</span></div>
           <div class="card-b">
-            <div class="lead"><small>Pagado hoy por el contrato</small><div class="fig num" id="spent">—</div></div>
+            <div class="lead"><small>Pagado hoy dentro del límite autorizado</small><div class="fig num" id="spent">—</div></div>
             <div class="track" role="img" id="track" aria-label="Pagado contra el límite diario"><i class="pend" id="tr-pend"></i><i id="tr-paid"></i></div>
             <div class="track-l num"><span>0</span><span id="limit-l">150,000 MXNe</span></div>
             <div class="legend"><span><i></i>Pagado</span><span><i class="pend"></i>Esperando firma</span><span id="left-l" class="num"></span></div>
             <ul class="kv">
-              <li><span>Fondos en la bóveda</span><span class="num" id="vault">—</span></li>
-              <li><span>Dólares en tesorería</span><span class="num" id="usdc">—</span></li>
+              <li><span>Fondos en bóveda protegida</span><span class="num" id="vault">—</span></li>
+              <li><span>Reserva en dólares</span><span class="num" id="usdc">—</span></li>
               <li><span>Firma del director</span><span class="num">arriba de 50,000 MXNe</span></li>
-              <li><span>Lista blanca</span><span id="wl">—</span></li>
-              <li><span>Contrato</span><span><a class="mono" id="cid" target="_blank" rel="noopener">—</a></span></li>
+              <li><span>Proveedores autorizados</span><span id="wl">—</span></li>
+              <li><span>Contrato TreasuryGuard</span><span><a class="mono" id="cid" target="_blank" rel="noopener">—</a></span></li>
             </ul>
           </div>
         </section>
 
         <!-- fila 2 -->
         <section class="card" aria-labelledby="h-inv">
-          <div class="card-h"><h2 id="h-inv">Por pagar</h2><span class="r num" id="inv-total"></span><input id="pay-memo" data-dash maxlength="28" placeholder="Memo Stellar (opcional)" style="margin-left:10px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;font:12px/1.2 var(--mono);width:168px;background:var(--bg);color:var(--ink)"><label class="btn sm" data-dash style="margin-left:8px">Subir CFDI<input type="file" accept=".xml,text/xml" id="cfdi-file" multiple hidden></label></div>
+          <div class="card-h"><h2 id="h-inv">Por pagar</h2><span class="r num" id="inv-total"></span><input id="pay-memo" data-dash maxlength="28" placeholder="Referencia de pago (opcional)" style="margin-left:10px;padding:4px 8px;border:1px solid var(--control);border-radius:6px;font:12px/1.2 var(--mono);width:190px;background:var(--surface);color:var(--text)"><label class="btn sm" data-dash style="margin-left:8px">Subir CFDI<input type="file" accept=".xml,text/xml" id="cfdi-file" multiple hidden></label></div>
           <div class="tbl-wrap">
             <table>
-              <thead><tr><th>Proveedor</th><th>Riel en Stellar</th><th class="num">Monto</th><th class="act">Estado</th></tr></thead>
+              <thead><tr><th>Proveedor</th><th>Protección aplicada</th><th class="num">Monto</th><th class="act">Estado</th></tr></thead>
               <tbody id="inv"></tbody>
             </table>
           </div>
@@ -355,7 +383,7 @@ td:first-child .s{max-width:260px;overflow:hidden;text-overflow:ellipsis}
             <div class="card-b" id="cfdi-body"></div>
           </section>
           <section class="card" aria-labelledby="h-led">
-            <div class="card-h"><h2 id="h-led">Liquidado en el ledger</h2><span class="r" id="led-sum"></span><button class="btn sm" id="export" data-dash style="margin-left:12px" title="CSV para el contador: folio fiscal, monto y hash de cada pago">Exportar conciliación</button></div>
+            <div class="card-h"><h2 id="h-led">Bitácora de pagos y bloqueos</h2><span class="r" id="led-sum"></span><button class="btn sm" id="export" data-dash style="margin-left:12px" title="CSV para el contador: horario CDMX, RFC, folio fiscal, monto y comprobante">Exportar conciliación</button></div>
             <ul class="feed" id="feed" style="margin-top:8px"></ul>
             <div id="feed-empty" hidden>
               <p class="empty">Todavía no hay movimientos hoy. Cada pago aparecerá aquí con su comprobante en la red.</p>
@@ -419,8 +447,9 @@ async function load() {
     const r = await fetch('/api/state', {cache: 'no-store', headers: H()});
     S = await r.json();
     document.body.classList.toggle('ro', !S.dash);
+    $('#demo-banner').hidden = Boolean(S.dash);
     render();
-    $('#stamp').innerHTML = `Actualizado ${new Date().toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit', second: '2-digit'})}<br>${S.dash ? 'Stellar Testnet' : 'Vista de solo lectura'}`;
+    $('#stamp').innerHTML = `Actualizado ${new Date().toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit', second: '2-digit'})}<br>${S.dash ? 'Sesión del director' : 'Vista pública de demostración'}`;
   } catch (e) {
     $('#stamp').textContent = 'Sin conexión con el servidor. Reintentando…';
   }
@@ -462,8 +491,8 @@ function render() {
   const prev = render.status || {};
   $('#inv').innerHTML = rows.map((r) => {
     const [cls, label] = STATUS[r.status] || ['', r.status];
-    const rail = r.payroll ? 'Pago en lote' : r.currency === 'USDC' ? 'Path payment' : 'Contrato Soroban';
-    const railSub = r.currency === 'USDC' ? (r.fx ? `MXNe → USDC a ${nf2.format(r.fx.rate)}` : 'MXNe → USDC en el DEX') : r.payroll ? 'una transacción' : 'reglas del director';
+    const rail = r.payroll ? 'Dispersión en lote' : r.currency === 'USDC' ? 'Conversión MXN → USD' : 'Candado TreasuryGuard';
+    const railSub = r.currency === 'USDC' ? (r.fx ? `tipo de cambio ${nf2.format(r.fx.rate)}` : 'liquidación directa en segundos') : r.payroll ? 'una sola operación' : 'lista blanca y tope del director';
     const fresh = prev[r.id] && prev[r.id] !== r.status ? 'fresh' : '';
     // una sola marca por fila: el botón mientras se puede pagar, la píldora cuando ya pasó algo
     const mark = r.status === 'pendiente'
@@ -479,27 +508,39 @@ function render() {
   }).join('');
   render.status = Object.fromEntries(rows.map((r) => [r.id, r.status]));
 
-  // aprobación: un pago retenido o una alerta de cambio de cuenta
-  const ap = (S.approvals || []).slice(-1)[0];  // la más reciente: la que acaba de pasar en el escenario
-  $('#approval-card').hidden = !ap;
-  if (ap) {
-    const fraud = ap.type === 'supplier_change';
-    const sup = S.suppliers.find((s) => s.key === ap.supplier);
-    $('#h-ap').textContent = fraud ? 'Alerta: cambio de cuenta' : 'Espera tu firma';
-    $('#ap-pill').className = 'pill ' + (fraud ? 'bad' : 'warn');
-    $('#ap-pill').lastElementChild.textContent = fraud ? 'Posible fraude' : 'Retenido por el contrato';
-    const link = ap.token ? `${location.origin}/aprobar?id=${encodeURIComponent(ap.id)}&t=${encodeURIComponent(ap.token)}` : '';
-    let qrSvg = '';
-    if (link) { try { const q = qrcode(0, 'M'); q.addData(link); q.make(); qrSvg = q.createSvgTag({cellSize: 3, margin: 0, scalable: true}); } catch (e) {} }
-    const body = fraud
-      ? `<div class="fig">${esc(sup ? sup.name : '')}</div>
-         <ul class="fraud-kv"><li><span>Pidió el cambio:</span> ${esc(ap.from_email)}</li><li><span>Correo oficial:</span> ${esc(ap.official_email)}</li>
-         <li><span>Cuenta destino:</span> creada hace ${esc(ap.account_age_days)} días, fuera de la lista blanca</li></ul>`
-      : `<div class="fig num">${money(ap.amount, 'MXNe')}</div>
-         <p>${esc(sup ? sup.name : ap.supplier)} · ${esc(ap.concept)}. Supera los 50,000 MXNe, así que el contrato lo retuvo hasta que firmes.</p>`;
-    const act = link ? `<div class="row"><a class="btn primary sm" href="${esc(link)}" target="_blank" rel="noopener">${fraud ? 'Revisar' : 'Autorizar'}</a><span class="muted" style="font-size:12px;align-self:center">o escanea con tu celular</span></div>`
-      : `<p class="muted" style="font-size:13px;margin:0">El director lo resuelve desde su celular.</p>`;
-    $('#approval').innerHTML = link ? `<div class="approve"><a class="qr" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Abrir autorización">${qrSvg}</a><div>${body}${act}</div></div>` : body + act;
+  // aprobaciones pendientes: muestra todas (pagos retenidos y alertas de cambio de cuenta)
+  const aps = [...(S.approvals || [])].reverse();
+  $('#approval-card').hidden = aps.length === 0;
+  if (aps.length) {
+    const anyFraud = aps.some((x) => x.type === 'supplier_change');
+    if (aps.length === 1) {
+      $('#h-ap').textContent = anyFraud ? 'Alerta: cambio de cuenta' : 'Espera tu firma';
+      $('#ap-pill').className = 'pill ' + (anyFraud ? 'bad' : 'warn');
+      $('#ap-pill').lastElementChild.textContent = anyFraud ? 'Posible fraude' : 'Retenido por el contrato';
+    } else {
+      $('#h-ap').textContent = `Esperan tu firma (${aps.length})`;
+      $('#ap-pill').className = 'pill ' + (anyFraud ? 'bad' : 'warn');
+      $('#ap-pill').lastElementChild.textContent = anyFraud ? 'Incluye alerta antifraude' : `${aps.length} pendientes`;
+    }
+    $('#approval').innerHTML = aps.map((ap, idx) => {
+      const fraud = ap.type === 'supplier_change';
+      const sup = S.suppliers.find((s) => s.key === ap.supplier);
+      const link = ap.token ? `${location.origin}/aprobar?id=${encodeURIComponent(ap.id)}&t=${encodeURIComponent(ap.token)}` : '';
+      let qrSvg = '';
+      if (link) { try { const q = qrcode(0, 'M'); q.addData(link); q.make(); qrSvg = q.createSvgTag({cellSize: 3, margin: 0, scalable: true}); } catch (e) {} }
+      const badge = aps.length > 1 ? `<div style="margin-bottom:6px"><span class="pill ${fraud ? 'bad' : 'warn'}"><span class="d"></span>${fraud ? 'Alerta: cambio de cuenta' : 'Pago retenido'}</span></div>` : '';
+      const body = fraud
+        ? `${badge}<div class="fig">${esc(sup ? sup.name : '')}</div>
+           <ul class="fraud-kv"><li><span>Pidió el cambio:</span> ${esc(ap.from_email)}</li><li><span>Correo oficial:</span> ${esc(ap.official_email)}</li>
+           ${sup && sup.phone ? `<li><span>Teléfono oficial:</span> ${esc(sup.phone)}</li>` : ''}
+           <li><span>Cuenta destino:</span> creada hace ${esc(ap.account_age_days)} días, fuera de la lista blanca</li></ul>`
+        : `${badge}<div class="fig num">${money(ap.amount, 'MXNe')}</div>
+           <p>${esc(sup ? sup.name : ap.supplier)} · ${esc(ap.concept)}. Supera los 50,000 MXNe, así que el contrato lo retuvo hasta que firmes.</p>`;
+      const act = link ? `<div class="row"><a class="btn primary sm" href="${esc(link)}" target="_blank" rel="noopener">${fraud ? 'Revisar' : 'Autorizar'}</a><span class="muted" style="font-size:12px;align-self:center">o escanea con tu celular</span></div>`
+        : `<p class="muted" style="font-size:13px;margin:0">El director lo resuelve desde su celular.</p>`;
+      const inner = link ? `<div class="approve"><a class="qr" href="${esc(link)}" target="_blank" rel="noopener" aria-label="Abrir autorización">${qrSvg}</a><div>${body}${act}</div></div>` : body + act;
+      return `<div class="ap-item"${idx ? ' style="border-top:1px solid var(--rule);padding-top:16px;margin-top:16px"' : ''}>${inner}</div>`;
+    }).join('');
   }
 
   // validación del último CFDI subido
@@ -537,7 +578,7 @@ function render() {
   const blocked = acts.filter((a) => a.kind === 'blocked').length;
   const nPaid = paid.length;
   let f = nPaid ? `Tesa liquidó ${nPaid} ${nPaid === 1 ? 'pago' : 'pagos'} hoy en un promedio de ${nf2.format(avg).replace(/0$/, '')} segundos` : `${open.length} pagos abiertos por ${nf0.format(sumMx)} MXNe y ${nf0.format(sumUs)} USDC`;
-  if (ap) f += `; ${nf0.format(pendApprove)} MXNe esperan tu firma`;
+  if (aps.length) f += pendApprove ? `; ${nf0.format(pendApprove)} MXNe esperan tu firma` : `; ${aps.length} alerta${aps.length === 1 ? '' : 's'} espera${aps.length === 1 ? '' : 'n'} revisión del director`;
   if (blocked) f += `; el contrato bloqueó ${blocked} ${blocked === 1 ? 'intento' : 'intentos'} fuera de las reglas`;
   $('#finding').textContent = f + '.';
   firstLoad = false;
@@ -668,7 +709,17 @@ document.addEventListener('click', async (e) => {
       toast('Conciliación descargada: cada pago con su folio fiscal y su hash en Stellar');
     } catch (err) { toast('No se pudo exportar la conciliación'); }
   }
-  if (e.target.closest('#reto-btn')) openReto();
+  if (e.target.closest('[data-open-audit]')) {
+    const det = $('#audit-details');
+    const side = det && det.closest('.side');
+    if (det && side && getComputedStyle(side).display !== 'none') {
+      det.open = true;
+      det.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    } else if (S && S.network && S.network.contract) {
+      window.open(`${EXPL}/contract/${S.network.contract}`, '_blank', 'noopener');
+    }
+  }
+  if (e.target.closest('#reto-btn,[data-open-reto]')) openReto();
   if (e.target.closest('#reto-close')) $('#reto').hidden = true;
 });
 

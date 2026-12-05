@@ -19,7 +19,14 @@ import threading
 import time
 import unicodedata
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+
+try:
+    from zoneinfo import ZoneInfo
+
+    MX_TZ = ZoneInfo("America/Mexico_City")
+except Exception:
+    MX_TZ = timezone(timedelta(hours=-6), name="CST")
 
 import requests
 from fastapi import FastAPI, Request
@@ -182,10 +189,16 @@ def invoice_to_pay(factura, proveedor):
     s = find_supplier(str(proveedor or ""))
     suyas = [v for v in todas if v["supplier"] == s["key"]] if s else todas
     dicho = str(factura or "").strip()
-    if not dicho:  # solo dijo el proveedor: vale si tiene una sola factura
-        hits = suyas if s else []
+    if not dicho:  # solo dijo el proveedor: prioriza facturas no pagadas para hallar su única pendiente
+        if s:
+            pendientes = [v for v in suyas if v["status"] != "pagada"]
+            hits = pendientes if pendientes else suyas
+        else:
+            hits = []
     elif norm(dicho) in ("ultima", "la ultima", "nueva", "la nueva", "la que subi", "cfdi"):
-        hits = sorted((v for v in suyas if v.get("cfdi")), key=lambda v: v.get("created", ""), reverse=True)[:1]
+        pend_cfdi = [v for v in suyas if v.get("cfdi") and v["status"] != "pagada"]
+        pool = pend_cfdi if pend_cfdi else [v for v in suyas if v.get("cfdi")]
+        hits = sorted(pool, key=lambda v: v.get("created", ""), reverse=True)[:1]
     else:
         clave = lambda t: re.sub(r"[\W_]", "", t.upper())
         serie = lambda t: "".join(re.findall(r"[A-Z]+", t.upper()))
@@ -237,13 +250,6 @@ CONTRACT_ERRORS = {
     7: ("InsufficientFunds", "la bóveda no tiene fondos suficientes"),
     8: ("DuplicateInvoice", "esa factura ya se pagó o ya está en proceso; el contrato no permite pagarla dos veces"),
     9: ("Expired", "la solicitud de aprobación caducó"),
-    10: ("VaultPaused", "la bóveda se encuentra congelada por protocolo de emergencia antifraude"),
-    11: ("EmptyBatch", "el lote de dispersión no contiene partidas válidas"),
-    12: ("ReservedFundsLocked", "esos fondos están comprometidos para cubrir pagos pendientes de firma"),
-    13: ("TimelockActive", "el plazo programado o ventana de espera aún sigue activo en el ledger"),
-    14: ("InvalidBasisPoints", "el porcentaje en puntos base está fuera del rango permitido por la política fiscal"),
-    15: ("InstallmentCompleted", "el plan de parcialidades ya fue liquidado en su totalidad o se encuentra inactivo"),
-    16: ("CreditExceedsInvoice", "la nota de crédito de egreso no puede exceder ni igualar el total retenido"),
 }
 
 
@@ -702,29 +708,48 @@ def state(request: Request):
     }
 
 
+def _fmt_dates(iso_str: str | None) -> tuple[str, str]:
+    if not iso_str:
+        return "", ""
+    try:
+        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(MX_TZ).strftime("%Y-%m-%d %H:%M:%S"), dt.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    except Exception:
+        return iso_str, iso_str
+
+
 @api.get("/api/conciliacion.csv")
 def conciliacion(request: Request):
-    """Reporte para el contador: cada factura y la nómina con su folio fiscal y su comprobante en Stellar."""
+    """Reporte para el contador: cada factura y la nómina con su folio fiscal, RFC, moneda clara y horario CDMX."""
     if not is_dash(request):
         return JSONResponse({"detail": "solo el tablero del director"}, 403)
     import csv, io
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["Fecha de pago (UTC)", "Factura", "Folio fiscal (UUID)", "Proveedor", "RFC", "Concepto", "Monto", "Moneda",
+    rec_rfc = PUB["company"].get("rfc", "")
+    w.writerow(["Fecha de pago (America/Mexico_City UTC-6)", "Fecha de pago (UTC)", "Factura", "Folio fiscal (UUID)",
+                "Proveedor", "RFC Emisor", "RFC Receptor", "Concepto", "Monto", "Moneda", "Activo liquidado",
                 "Riel en Stellar", "Estado", "Firma del director", "Segundos", "Hash de la transacción", "Comprobante"])
     for v in invoices().values():
         s = SUPPLIERS.get(v["supplier"], {})
+        cfdi = v.get("cfdi") or {}
+        emisor_rfc = cfdi.get("emisor_rfc") or s.get("rfc", "")
+        iso_cur = cfdi.get("moneda") or ("USD" if v["currency"] == "USDC" else "MXN")
+        cdmx_ts, utc_ts = _fmt_dates(v.get("paid_at"))
         h = v.get("hash") or ""
-        w.writerow([v.get("paid_at") or "", v["id"], v.get("uuid") or "", s.get("name", v["supplier"]), s.get("rfc", ""),
-                    v.get("concept", ""), v["amount"], v["currency"], v.get("rail") or "", v.get("status", ""),
+        w.writerow([cdmx_ts, utc_ts, v["id"], v.get("uuid") or "", s.get("name", v["supplier"]), emisor_rfc, rec_rfc,
+                    v.get("concept", ""), f"{v['amount']:.2f}", iso_cur, v["currency"], v.get("rail") or "", v.get("status", ""),
                     "Sí" if v.get("approved") else "", v.get("seconds") or "", h, f"{EXPLORER}/tx/{h}" if h else ""])
     pr = store.get("payroll", {}) or {}
     h = pr.get("hash") or ""
-    w.writerow([pr.get("paid_at") or "", "NÓMINA", "", f"{len(EMPLOYEES)} empleados", "", "Nómina quincenal",
-                sum(e["salary"] for e in EMPLOYEES), "MXNe", "batch" if h else "", pr.get("status", "pendiente"), "",
+    pr_cdmx, pr_utc = _fmt_dates(pr.get("paid_at"))
+    w.writerow([pr_cdmx, pr_utc, "NÓMINA", "", f"{len(EMPLOYEES)} empleados", "", rec_rfc, "Nómina quincenal",
+                f"{sum(e['salary'] for e in EMPLOYEES):.2f}", "MXN", "MXNe", "batch" if h else "", pr.get("status", "pendiente"), "",
                 pr.get("seconds") or "", h, f"{EXPLORER}/tx/{h}" if h else ""])
-    name = f"conciliacion_{PUB['company'].get('rfc', 'empresa')}_{datetime.now(timezone.utc):%Y%m%d}.csv"
-    return PlainTextResponse("﻿" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+    name = f"conciliacion_{rec_rfc or 'empresa'}_{datetime.now(MX_TZ):%Y%m%d}.csv"
+    return PlainTextResponse("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
                              headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
@@ -831,7 +856,11 @@ def t_pagar_factura(a, role):
     inv, s = invoice_to_pay(a.get("factura"), a.get("proveedor"))
     if not inv:
         suyas = [v for v in invoices().values() if s and v["supplier"] == s["key"]]
-        if len(suyas) == 1:  # con una sola no se le pide el número: se le propone esa
+        pendientes = [v for v in suyas if v["status"] != "pagada"]
+        if len(pendientes) == 1:
+            v = pendientes[0]
+            pregunta = f"La única factura pendiente de {s['name']} es la {v['id']} por {money(v['amount'], v['currency'])}. ¿Te refieres a esa?"
+        elif len(suyas) == 1:  # con una sola no se le pide el número: se le propone esa
             v = suyas[0]
             pregunta = (f"La única factura de {s['name']} es la {v['id']} por {money(v['amount'], v['currency'])}"
                         f"{', ya pagada' if v['status'] == 'pagada' else ''}. ¿Te refieres a esa?")
@@ -878,6 +907,7 @@ def _cuenta_nueva(a, role):
                 approvals[cr["id"]] = {"id": cr["id"], "type": "supplier_change", "token": pysecrets.token_urlsafe(8), "supplier": prov["key"],
                                        "amount": amount, "concept": f"Cambio de cuenta solicitado desde {cr['from_email']}",
                                        "new_address": cr["new_address"], "from_email": cr["from_email"], "official_email": cr["official_email"],
+                                       "official_phone": cr.get("official_phone") or prov.get("phone"),
                                        "account_age_days": cr["account_age_days"], "created": now_iso(), "status": "pendiente"}
                 store.put("approvals", approvals)
             token = approvals[cr["id"]]["token"]
@@ -904,47 +934,6 @@ def _cuenta_nueva(a, role):
 @safe_tool
 def t_cuenta_nueva(a, role):
     return _cuenta_nueva(a, role)
-
-
-_recent_direct: dict = {}
-
-
-@api.post("/tools/pagar_proveedor")
-@safe_tool
-def t_pagar_proveedor(a, role):
-    """Pago sin factura, solo para proveedores sin facturas registradas; si no está en el directorio, el contrato lo rechaza."""
-    s = find_supplier(a.get("proveedor", ""))
-    try:
-        monto = float(str(a.get("monto", "0")).replace(",", ""))
-    except ValueError:
-        monto = 0
-    if not s or not s["whitelisted"]:
-        return _cuenta_nueva({"beneficiario": a.get("proveedor"), "monto": monto}, role)
-    if role != "director":
-        return guest_request(s, monto, s["currency"], f"pagarle {money(monto, s['currency'])} a {s['name']}")
-    # un pago directo no lleva folio fiscal y el #8 no lo frenaría: si el proveedor tiene facturas, se paga por número
-    lista = invoice_list(s)
-    if lista:
-        return {"ok": False, "requiere_factura": True,
-                "mensaje": (f"A {s['name']} le pago por número de factura, para que el contrato revise que no se pague dos veces. "
-                            f"Tiene registrada: {lista}. ¿Qué número de factura pago?")}
-    if monto <= 0:
-        return {"ok": False, "mensaje": f"¿Cuánto le pago a {s['name']}? Dime el monto."}
-    concepto = a.get("concepto") or "Pago directo"
-    k = (s["key"], round(monto, 2))
-    with _mutex:  # si Tesa reintenta el mismo pago (por ejemplo tras un timeout), no se paga dos veces
-        if time.time() - _recent_direct.get(k, 0) < 180:
-            return {"ok": False, "duplicado": True,
-                    "mensaje": f"Ese mismo pago a {s['name']} ya lo hice hace un momento, así que no lo repito. El comprobante está en pantalla."}
-        _recent_direct[k] = time.time()
-    try:
-        r = pay_international(s, monto, concepto, None) if s["currency"] == "USDC" else pay_domestic(s, monto, concepto, None)
-    except Exception:
-        _recent_direct.pop(k, None)
-        raise
-    if not r.get("ok"):
-        _recent_direct.pop(k, None)
-    return r
 
 
 @api.post("/tools/cotizar_internacional")
@@ -1027,10 +1016,15 @@ async def upload_cfdi(request: Request):
         log("blocked", "Factura duplicada rechazada al subirla", reason=next(ch["fail"] for ch in failed if "UUID" in ch["label"]),
             amount=c["total"], currency=cur)
         return {"ok": False, "checks": checks, "mensaje": failed[0]["fail"]}
-    inv_id = f"{c['serie'] or 'CFDI'}-{c['folio'] or c['uuid'][:6]}"
+    base_id = f"{c['serie'] or 'CFDI'}-{c['folio'] or c['uuid'][:6]}"
     key = sup["key"] if sup else "fantasma"
     with _mutex:
         inv = invoices()
+        inv_id = base_id
+        if inv_id in inv and inv[inv_id].get("uuid") != c["uuid"]:
+            inv_id = f"{base_id}-{c['uuid'][:4]}"
+            if inv_id in inv and inv[inv_id].get("uuid") != c["uuid"]:
+                inv_id = f"{base_id}-{c['uuid'][:8]}"
         inv[inv_id] = {"id": inv_id, "supplier": key, "amount": c["total"], "currency": cur,
                        "concept": c["concepto"] or "Factura CFDI", "uuid": c["uuid"], "status": "bloqueada" if failed else "pendiente",
                        "hash": None, "paid_at": None, "rail": None, "detail": "; ".join(ch["fail"] for ch in failed) or None,
@@ -1188,27 +1182,6 @@ def reset(request: Request):
     _cache["t"] = 0
     return {"ok": True}
 
-
-@api.get("/api/contract-capabilities")
-def contract_capabilities():
-    """Resumen auditable de las capacidades activas del contrato Soroban TreasuryGuard."""
-    return {
-        "ok": True,
-        "network": PUB.get("network", "testnet"),
-        "contract_id": GUARD_ID,
-        "domain": "https://tesoreria.lat",
-        "capabilities": [
-            "request_payment", "approve", "reject", "batch_pay",
-            "pay_with_withholding", "open_installment_plan", "pay_installment",
-            "settle_with_credit_note", "pay_early_discounted", "split_cost_center_pay",
-            "pause_vault", "unpause_vault", "withdraw_reserve",
-            "schedule_payment", "execute_scheduled", "cancel_scheduled",
-            "grant_daily_boost", "propose_admin", "accept_admin",
-            "expire_payment", "rotate_operator", "set_supplier", "remove_supplier"
-        ],
-        "errors": {str(k): {"code": v[0], "message": v[1]} for k, v in CONTRACT_ERRORS.items()},
-    }
-
 # ---------- Producción en Stellar Public Mainnet (TreasuryMainnet + TreasuryMainnetOps)
 MAINNET_CONTRACT_ID = "CDPDGQLXFSKWFAPKE5OL6DUWRYLEZ3SWL5ENMXEYCZ47H7Z6IHBSHRS7"
 MAINNET_OPS_CONTRACT_ID = "CDBUJWHQ34RJS2WLK3RUOHIPQHHT5BCMIE3JIQZPSSDBXMFJHABQDLWC"
@@ -1256,7 +1229,7 @@ def mainnet_page():
 
 
 @api.get("/api/mainnet/state")
-def mainnet_state():
+def mainnet_state(request: Request):
     v1, v2, sp = 0.0, 0.0, 0.0
     try:
         c_sac = ContractClient(MAINNET_XLM_SAC, MAINNET_RPC_URL, Network.PUBLIC_NETWORK_PASSPHRASE)
@@ -1269,6 +1242,7 @@ def mainnet_state():
     txs = store.get("mainnet_txs", []) or []
     return {
         "ok": True,
+        "dash": is_dash(request),
         "network": "Stellar Public Mainnet",
         "contract": MAINNET_CONTRACT_ID,
         "ops_contract": MAINNET_OPS_CONTRACT_ID,
@@ -1283,6 +1257,8 @@ def mainnet_state():
 
 @api.post("/api/mainnet/set-supplier")
 async def mainnet_set_supplier(request: Request):
+    if not is_dash(request):
+        return JSONResponse({"ok": False, "error": "No autorizado"}, status_code=401)
     b = await args_of(request)
     sup = str(b.get("supplier") or MAINNET_SUPPLIER).strip()
     max_stroops = max(50_000, min(5_000_000, int(float(b.get("max_xlm") or 0.25) * 1e7)))
@@ -1297,6 +1273,8 @@ async def mainnet_set_supplier(request: Request):
 
 @api.post("/api/mainnet/pay")
 async def mainnet_pay(request: Request):
+    if not is_dash(request):
+        return JSONResponse({"ok": False, "error": "No autorizado"}, status_code=401)
     b = await args_of(request)
     folio = re.sub(r"[^A-Za-z0-9_]", "", str(b.get("folio") or "CFDI27A").upper())[:9] or "CFDI27A"
     amt = max(50_000, min(400_000, int(float(b.get("amount_xlm") or 0.02) * 1e7)))
@@ -1311,6 +1289,8 @@ async def mainnet_pay(request: Request):
 
 @api.post("/api/mainnet/pay-tax")
 async def mainnet_pay_tax(request: Request):
+    if not is_dash(request):
+        return JSONResponse({"ok": False, "error": "No autorizado"}, status_code=401)
     b = await args_of(request)
     folio = re.sub(r"[^A-Za-z0-9_]", "", str(b.get("folio") or "RET27A").upper())[:9] or "RET27A"
     bps = max(100, min(3500, int(b.get("tax_bps") or 1000)))
@@ -1327,6 +1307,8 @@ async def mainnet_pay_tax(request: Request):
 
 @api.post("/api/mainnet/payroll")
 async def mainnet_payroll(request: Request):
+    if not is_dash(request):
+        return JSONResponse({"ok": False, "error": "No autorizado"}, status_code=401)
     b = await args_of(request)
     period = re.sub(r"[^A-Za-z0-9_]", "", str(b.get("period") or "QUIN22A").upper())[:9] or "QUIN22A"
     each = max(50_000, min(200_000, int(float(b.get("amount_xlm") or 0.01) * 1e7)))
@@ -1342,6 +1324,8 @@ async def mainnet_payroll(request: Request):
 
 @api.post("/api/mainnet/sweep")
 async def mainnet_sweep(request: Request):
+    if not is_dash(request):
+        return JSONResponse({"ok": False, "error": "No autorizado"}, status_code=401)
     b = await args_of(request)
     dest = str(b.get("dest") or MAINNET_DIRECTOR).strip()
     amt = max(50_000, min(300_000, int(float(b.get("amount_xlm") or 0.02) * 1e7)))

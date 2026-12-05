@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["treasury-guard", "treasury-streams", "treasury-credit", "treasury-mainnet", "treasury-mainnet-ops", "treasury-settlement", "treasury-trade"]
+members = ["treasury-guard", "treasury-mainnet", "treasury-mainnet-ops"]
 
 [workspace.dependencies]
 soroban-sdk = "29"

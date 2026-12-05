@@ -265,25 +265,42 @@ fn transferencia_de_admin_en_dos_pasos_evita_perdida_de_llave() {
 }
 
 #[test]
-fn pago_con_retencion_fiscal_divide_neto_e_impuesto() {
+fn pago_con_retencion_fiscal_divide_neto_e_impuesto_sobre_subtotal() {
     let c = setup();
     let boveda_sat = Address::generate(&c.env);
-    // Flete por 25,000 MXNe con retención de 4% IVA (400 bps = 1,000 MXNe retenidos, 24,000 MXNe netos)
+    // CFDI de flete: SubTotal (tax_base) = 25,000 + IVA 16% (4,000) -> Bruto = 29,000 MXNe.
+    // Retención 4% IVA sobre SubTotal (400 bps de 25,000 = 1,000 retenidos; 28,000 netos al proveedor).
     let p = c.guard.pay_with_withholding(
         &c.supplier,
+        &(29_000 * UNIT),
         &(25_000 * UNIT),
         &400,
         &boveda_sat,
         &String::from_str(&c.env, "CFDI-RET-01"),
     );
     assert_eq!(p.status, Status::Paid);
-    assert_eq!(p.amount, 24_000 * UNIT);
-    assert_eq!(c.token.balance(&c.supplier), 24_000 * UNIT);
+    assert_eq!(p.amount, 28_000 * UNIT);
+    assert_eq!(c.token.balance(&c.supplier), 28_000 * UNIT);
     assert_eq!(c.token.balance(&boveda_sat), 1_000 * UNIT);
-    assert_eq!(c.guard.spent_today(), 25_000 * UNIT);
+    assert_eq!(c.guard.spent_today(), 29_000 * UNIT);
+
+    // Base gravable mayor al bruto es inválida
+    let base_invalida = c.guard.try_pay_with_withholding(
+        &c.supplier,
+        &(25_000 * UNIT),
+        &(29_000 * UNIT),
+        &400,
+        &boveda_sat,
+        &String::from_str(&c.env, "CFDI-RET-BASE"),
+    );
+    assert_eq!(
+        base_invalida,
+        Err(Ok(soroban_sdk::Error::from_contract_error(Error::InvalidAmount as u32)))
+    );
 
     let invalido = c.guard.try_pay_with_withholding(
         &c.supplier,
+        &(11_600 * UNIT),
         &(10_000 * UNIT),
         &5_000,
         &boveda_sat,

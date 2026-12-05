@@ -36,6 +36,7 @@
       "whitelisted": true,
       "alias": "logistica*tesoreria.mx",
       "rfc": "LSU150312KJ4",
+      "phone": "+52 777 318 4420",
       "address": "GC4RM6JW5O53DYXQ5ZGAA6SEL22NKST7CA2FE4F23TD3JQ6455R2HKK4"
     },
     {
@@ -48,6 +49,7 @@
       "whitelisted": true,
       "alias": "empaques*tesoreria.mx",
       "rfc": "EJI180905TQ1",
+      "phone": "+52 777 321 0950",
       "address": "GBU254MY5J7DRD4T4LQNUSG3AYQPYF5KIYQG3JCM6WBHTG3IUTA7PB4H"
     },
     {
@@ -60,6 +62,7 @@
       "whitelisted": true,
       "alias": "solar*tesoreria.mx",
       "rfc": "ESM200117HB8",
+      "phone": "+52 777 365 8810",
       "address": "GDNBAOY3YFUEP2XGJEGDSVZC4LUF5ACVLU3ZQT3L6QZHIOBVB33ZG3HJ"
     },
     {
@@ -72,6 +75,7 @@
       "whitelisted": true,
       "alias": "brazos*tesoreria.mx",
       "rfc": "XEXX010101000",
+      "phone": "+1 713 555 0194",
       "address": "GCPLPULIRD2XEONP62PG2FQSD5XQKGGX4SBGYOHPJEHXK2TZIH2DUSEE"
     },
     {
@@ -84,6 +88,7 @@
       "whitelisted": true,
       "alias": "textiles*tesoreria.mx",
       "rfc": "XEXX010101000",
+      "phone": "+57 604 448 2210",
       "address": "GDVCMXD5AQ4M5MPEGLZ35S6I6OIUXYDC6BZHMD4Z62ISAQ2WDBHIE7XS"
     },
     {
@@ -96,6 +101,7 @@
       "whitelisted": false,
       "alias": "fantasma*tesoreria.mx",
       "rfc": "CFA190221R56",
+      "phone": null,
       "address": "GAUAGXR6O6DR3ITNPOF6KB32GCVWSJY46T3RTV2YDGGHYPEQKPVIE3XI"
     }
   ],
@@ -185,6 +191,7 @@
       "new_address": "GBO4RMEN3SMJHRVOTVT2HPSKCGOJWD4MTNXGX3T4XYYFPUIZXT4ZWAAV",
       "from_email": "pagos.logisticadelsur@gmail.com",
       "official_email": "pagos@logisticadelsur.mx",
+      "official_phone": "+52 777 318 4420",
       "subject": "Actualización de datos bancarios",
       "account_age_days": 2
     }
