@@ -54,15 +54,21 @@ Small and mid-sized businesses (SMBs) in Mexico lose money and hours every week 
 ### 🚀 Next 30-Day Engineering Roadmap
 
 1. **Multi-Agent Policies + Official MCP Server & Pre-Flight API**
-   - Upgrade `TreasuryGuard` on Soroban (`Map<Address, AgentPolicy>`) so an SMB owner registers multiple AI agents (voice, Claude/OpenAI via MCP, `x402`, n8n), each with independent per-payment caps, daily budgets, allowed supplier subsets, and instant on-chain revocation.
-   - Replace `mock_all_auths` with granular cryptographic Soroban authorization tests proving unregistered, revoked, and over-budget agents fail on-chain.
+   - Upgrade `TreasuryGuard` on Soroban (`DataKey::Agent(Address)` per-agent persistent storage entries) so an SMB owner registers multiple AI agents (voice, Claude/OpenAI via MCP, `x402`, n8n), each with independent per-payment caps, daily budgets, allowed supplier subsets, and instant on-chain revocation.
+   - Replace `mock_all_auths()` with strict per-invocation Soroban authorization tests proving unregistered, revoked, and over-budget agents fail on-chain.
    - Ship an official **MCP Server + clean REST API (`/v1/guard/check`, `/v1/payments/request`) + webhooks** so external agents and ERPs can run pre-flight policy checks without going through Retell.
 2. **Native Soroban `secp256r1` Passkey Mobile Owner & Accountant Approval**
-   - Eliminate server-held owner keys by integrating **WebAuthn Passkeys (`secp256r1` native Soroban signature verification)** in `/aprobar`, allowing business owners to sign approvals from their phone via FaceID/fingerprint with zero crypto browser extensions.
-   - Add an optional **second approver role (Accountant)** for high-value or tax-flagged invoices alongside verified supplier account-change workflows.
-3. **Real SAT / 69-B CFDI 4.0 Validation + WhatsApp/Email Pre-SPEI Shadow Mode**
-   - Upgrade CFDI 4.0 inspection (`MetodoPago` `PUE`/`PPD`, `TipoDeComprobante`, pre-IVA `SubTotal` withholding math) wired to live SAT CFDI status checks and the full official Art. 69-B blacklist.
-   - Launch a **WhatsApp/Email & Web Pre-SPEI Shadow Mode (`/sombra`)** where Mexican SMBs forward real CFDI XML batches to audit what `TreasuryGuard v2` blocks on Stellar before releasing bank transfers—exporting bank-ready payment layouts and CONTPAQi-compatible accounting entries.
+   - Eliminate server-held owner keys by integrating **Soroban Custom Account (`__check_auth`) WebAuthn Passkeys (`secp256r1` signature verification)** in `/aprobar` with unprivileged fee-relayer submission, allowing business owners to sign approvals from their phone via FaceID/fingerprint with zero crypto browser extensions.
+   - Add an optional **sequential 2-of-2 second approver role (Accountant)** for high-value or tax-flagged invoices alongside verified supplier account-change workflows.
+3. **Real SAT / 69-B CFDI 4.0 Validation + Self-serve web Pre-SPEI Shadow Mode (/sombra)**
+   - Upgrade CFDI 4.0 inspection (`MetodoPago` `PUE`/`PPD`, `TipoDeComprobante`, pre-IVA `SubTotal` withholding math) wired to SAT CFDI 4.0 status verification (with deterministic cached fallback fixtures for offline CI and reviewer testing) and the full official Art. 69-B blacklist.
+   - Launch a **Self-serve web Pre-SPEI Shadow Mode (`/sombra`)** where Mexican SMBs and accountants upload real-format / anonymized CFDI 4.0 XML batches to audit what `TreasuryGuard v2` blocks on Stellar before releasing bank transfers—exporting standard bank dispersion & CONTPAQi-compatible CSV layouts.
+
+### Ecosystem Recognition & Validation
+
+- **BAF Mexico — *Ship It: Builder Challenge* (Nov 2026):** **Golden Ticket Winner** — built and shipped live Soroban policy contracts on Stellar Testnet and compact proof-of-execution vaults on Stellar Public Mainnet ([`docs/mainnet.md`](docs/mainnet.md) · [`ship-it-2026` branch](https://github.com/coronahernandezs931-cloud/TesorerIA/tree/ship-it-2026)).
+- **Goya Hack 2026:** **1st Place (AI Track)** & **2nd Place (Content Track)** — conversational payment operations prototype evolved into TesorerIA's non-custodial Soroban architecture.
+- **CANACINTRA Morelos Blockchain Summit (Nov 23, 2026 — Cuernavaca, Mexico):** Live demonstration and workflow validation session with local industrial SMB owners and public accountants on CFDI 4.0 duplicate-invoice locks and supplier bank-account spoofing defense.
 
 ### 🗂️ Repository Structure & Reproducible Build
 
@@ -133,6 +139,6 @@ Las PyMEs mexicanas pierden horas y dinero cada semana entre facturas XML duplic
 
 ### 🚀 Hoja de Ruta de Ingeniería — Próximos 30 Días
 
-1. **Políticas Multi-Agente + Servidor MCP Oficial y API Pre-Flight:** Actualizar `TreasuryGuard` para registrar múltiples agentes de IA con presupuestos diarios, topes por pago, proveedores permitidos y revocación inmediata on-chain (con pruebas criptográficas de autorización sin `mock_all_auths`), acompañado de un **Servidor MCP oficial + API REST (`/v1/guard/check`, `/v1/payments/request`) + webhooks**.
-2. **Aprobación Móvil de Dueño y Contadora con Passkeys Nativas (`secp256r1`):** Eliminar llaves custodiadas en el servidor integrando **WebAuthn Passkeys (`secp256r1` nativo en Soroban)** en `/aprobar` para autorizar con FaceID/huella desde el celular sin extensiones cripto, sumando doble firma opcional de la **Contadora** y verificación reforzada de cambio de cuenta.
-3. **Validación Real SAT / 69-B + Modo Sombra Pre-SPEI por WhatsApp y Correo:** Conectar validación real de estatus CFDI 4.0 (`PUE`/`PPD`, `TipoDeComprobante`, retenciones sobre subtotal) y lista oficial 69-B completa, lanzando un **Modo Sombra Pre-SPEI (`/sombra`)** donde cualquier PyME audite sus lotes reales de XML en Stellar antes de dispersar en su banco y descargue layouts bancarios + pólizas compatibles con CONTPAQi.
+1. **Políticas Multi-Agente + Servidor MCP Oficial y API Pre-Flight:** Actualizar `TreasuryGuard` (`DataKey::Agent(Address)` en almacenamiento persistente) para registrar múltiples agentes de IA con presupuestos diarios, topes por pago, proveedores permitidos y revocación inmediata on-chain (con pruebas estrictas de autorización por invocación, cero `mock_all_auths()`), acompañado de un **Servidor MCP oficial + API REST (`/v1/guard/check`, `/v1/payments/request`) + webhooks**.
+2. **Aprobación Móvil de Dueño y Contadora con Passkeys Nativas (`secp256r1`):** Eliminar llaves custodiadas en el servidor integrando **Cuentas Personalizadas de Soroban (`__check_auth`) con WebAuthn Passkeys (`secp256r1`)** en `/aprobar` para autorizar con FaceID/huella desde el celular sin extensiones cripto, sumando co-firma secuencial 2-de-2 opcional de la **Contadora** y verificación reforzada de cambio de cuenta.
+3. **Validación Real SAT / 69-B + Modo Sombra Web Pre-SPEI de Autoservicio (`/sombra`):** Conectar validación de estatus CFDI 4.0 (`PUE`/`PPD`, `TipoDeComprobante`, retenciones sobre subtotal con respaldo determinista para pruebas offline/CI) y lista oficial 69-B completa, lanzando un **Modo Sombra Web Pre-SPEI de autoservicio (`/sombra`)** donde cualquier PyME audite lotes de XML en Stellar antes de dispersar en su banco y descargue layouts estándar de dispersión bancaria y CSV compatibles con CONTPAQi.
