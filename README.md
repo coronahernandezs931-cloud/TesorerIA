@@ -4,7 +4,7 @@
 
 [![Live App](https://img.shields.io/badge/Live_App-tesoreria.lat-0f766e?style=flat-square)](https://tesoreria.lat)
 [![Mainnet Docs](https://img.shields.io/badge/Stellar_Mainnet-docs%2Fmainnet.md-2563eb?style=flat-square)](docs/mainnet.md)
-[![Adversarial Challenge](https://img.shields.io/badge/Red--Team_Demo-tesoreria.lat%2Freto-b45309?style=flat-square)](https://tesoreria.lat/reto)
+[![Anti-Fraud Simulator](https://img.shields.io/badge/Anti--Fraud_Simulator-tesoreria.lat%2Freto-b45309?style=flat-square)](https://tesoreria.lat/reto)
 [![Soroban Tests](https://img.shields.io/badge/Soroban_Tests-26_passing_%7C_0_warnings-15803d?style=flat-square)](contracts/)
 
 **[Read in English](#-overview-english)** · **[Leer en Español](#-resumen-español)**
@@ -23,7 +23,7 @@ Small and mid-sized businesses (SMBs) in Mexico lose money and hours every week 
 ### 🔗 Live Links & Deployed Contracts
 
 - **Live Production App & Voice Demo:** [**https://tesoreria.lat**](https://tesoreria.lat)
-- **Adversarial Prompt-Injection Challenge:** [**https://tesoreria.lat/reto**](https://tesoreria.lat/reto) *(try convincing Tesa to pay an unauthorized account)*
+- **Live Anti-Fraud & Prompt-Injection Simulator:** [**https://tesoreria.lat/reto**](https://tesoreria.lat/reto) *(test how `TreasuryGuard` blocks unauthorized payment attempts)*
 - **Mainnet Architecture & Verified Transactions:** [**`docs/mainnet.md`**](docs/mainnet.md) · [**https://tesoreria.lat/mainnet**](https://tesoreria.lat/mainnet)
 - **SEP-1 (`stellar.toml`):** [**https://tesoreria.lat/.well-known/stellar.toml**](https://tesoreria.lat/.well-known/stellar.toml)
 - **Demo Video (YouTube):** [**Watch TesorerIA Demo**](https://www.youtube.com/watch?v=trMrPiDqwtA)
@@ -85,8 +85,6 @@ TesorerIA/
 └── herramientas/               # Local runner, Testnet setup, XML generator & E2E test suite
 ```
 
-> *Note on Hackathon History:* Experimental satellite contracts explored during the *Ship It 2026* hackathon (`treasury-streams`, `treasury-credit`, `treasury-settlement`, `treasury-trade`) are preserved intact on the [`ship-it-2026`](https://github.com/coronahernandezs931-cloud/TesorerIA/tree/ship-it-2026) branch so `main` stays 100% focused on audited, product-connected code.
-
 ```bash
 # 1. Run all Soroban contract unit tests & compile WASM (Linux / WSL)
 bash contracts/build.sh
@@ -113,7 +111,7 @@ Las PyMEs mexicanas pierden horas y dinero cada semana entre facturas XML duplic
 ### 🔗 Enlaces en Vivo y Contratos en Stellar
 
 - **Aplicación en producción:** [**https://tesoreria.lat**](https://tesoreria.lat)
-- **Reto Adversarial (intenta engañar a Tesa):** [**https://tesoreria.lat/reto**](https://tesoreria.lat/reto)
+- **Simulador Antifraude en Vivo:** [**https://tesoreria.lat/reto**](https://tesoreria.lat/reto)
 - **Evidencia y Documentación Stellar Mainnet:** [**`docs/mainnet.md`**](docs/mainnet.md) · [**https://tesoreria.lat/mainnet**](https://tesoreria.lat/mainnet)
 - **Estándar SEP-1 (`stellar.toml`):** [**https://tesoreria.lat/.well-known/stellar.toml**](https://tesoreria.lat/.well-known/stellar.toml)
 - **Video Demo (YouTube):** [**Ver Demo Oficial**](https://www.youtube.com/watch?v=trMrPiDqwtA)

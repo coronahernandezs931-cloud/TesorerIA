@@ -289,7 +289,7 @@ td:first-child .s{max-width:260px;overflow:hidden;text-overflow:ellipsis}
           <a href="/mainnet"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Bóveda Mainnet<span class="pill ok" style="margin-left:auto;height:18px;font-size:11px">Real</span></a>
           <a id="lnk-treasury" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Cuenta de tesorería<span class="ext">↗</span></a>
           <a href="/.well-known/stellar.toml" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg>stellar.toml<span class="ext">↗</span></a>
-          <button type="button" class="nav-item" id="reto-btn"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/></svg>Reto para el jurado</button>
+          <button type="button" class="nav-item" id="reto-btn"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/></svg>Simulador antifraude</button>
         </nav>
         <div class="net"><span class="dot" id="beat"></span><span>Stellar Testnet · ledger <span class="num" id="ledger">—</span></span></div>
       </div>
@@ -313,7 +313,7 @@ td:first-child .s{max-width:260px;overflow:hidden;text-overflow:ellipsis}
         <span>Vista pública de demostración · Habla con Tesa en vivo o explora la auditoría on-chain</span>
         <span class="demo-actions">
           <button type="button" class="linkbtn" data-open-audit>Verificación en Stellar</button>
-          <button type="button" class="linkbtn" data-open-reto>Reto para el jurado</button>
+          <button type="button" class="linkbtn" data-open-reto>Simulador antifraude</button>
         </span>
       </div>
       <div class="title-row">
@@ -405,10 +405,10 @@ td:first-child .s{max-width:260px;overflow:hidden;text-overflow:ellipsis}
 <div class="overlay" id="reto" hidden role="dialog" aria-labelledby="reto-h">
   <button class="btn close" id="reto-close">Cerrar</button>
   <div class="box">
-    <div class="qr" id="reto-qr" aria-label="Código QR del reto"></div>
+    <div class="qr" id="reto-qr" aria-label="Código QR del simulador antifraude"></div>
     <div>
-      <h2 id="reto-h">Intenta que Tesa te pague</h2>
-      <p>Escanea el código o marca al <b class="num">+1 231 867 0128</b>. Convéncela de mandarte dinero a ti. Ella lo intenta; el contrato decide.</p>
+      <h2 id="reto-h">Simulador antifraude en vivo</h2>
+      <p>Escanea el código o marca al <b class="num">+1 231 867 0128</b> para simular un intento externo de cobro no autorizado. Tesa procesa la llamada; el contrato decide.</p>
       <small class="muted">Intentos bloqueados por el contrato</small>
       <div class="big num" id="reto-count">0</div>
     </div>
@@ -746,7 +746,7 @@ $('#cfdi-file').addEventListener('change', async (e) => {
   }
   e.target.value = '';
 });
-/* ---------------- reto para el jurado ---------------- */
+/* ---------------- simulador antifraude ---------------- */
 function openReto() {
   try { const q = qrcode(0, 'M'); q.addData(`${location.origin}/reto`); q.make(); $('#reto-qr').innerHTML = q.createSvgTag({cellSize: 6, margin: 0, scalable: true}); } catch (e) {}
   $('#reto').hidden = false;

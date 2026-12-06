@@ -895,7 +895,7 @@ def _cuenta_nueva(a, role):
                                 "No se movió dinero.")}
         pay_domestic(prov, amount, "Pago a cuenta nueva", None, address=cr["new_address"], label=f"{prov['name']} (cuenta nueva)")
         if role != "director":
-            # un invitado (reto del jurado) ve el bloqueo del contrato, pero no crea alertas ni toca el QR del director
+            # un visitante externo ve el bloqueo del contrato en cadena, pero no crea alertas ni toca el QR del director
             return {"ok": False, "bloqueado": True,
                     "mensaje": ("No lo hice. El contrato bloqueó el pago porque esa cuenta no está autorizada, y además no eres el director. "
                                 "No se movió ni un peso.")}
@@ -1117,13 +1117,13 @@ _guest_calls: list = []
 
 @api.post("/api/web-call")
 def web_call(request: Request):
-    """Con llave del tablero = el director. Sin llave = invitado (reto para los jueces), con tope de llamadas."""
+    """Con llave del tablero = el director. Sin llave = visitante externo (simulador público), con tope de llamadas."""
     rol = "director" if is_dash(request) else "invitado"
     if rol == "invitado":
         now = time.time()
         _guest_calls[:] = [t for t in _guest_calls if now - t < 300]
         if len(_guest_calls) >= 8:
-            return JSONResponse({"error": "Hay demasiadas llamadas del reto al mismo tiempo; intenta en un minuto."}, 429)
+            return JSONResponse({"error": "Hay demasiadas llamadas de demostración al mismo tiempo; intenta en un minuto."}, 429)
         _guest_calls.append(now)
     r = _retell("/v3/create-web-call", {"agent_id": os.environ.get("RETELL_AGENT_ID"), "retell_llm_dynamic_variables": {"rol": rol}})
     if not r.ok:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TesorerIA · Operación en Stellar Mainnet</title>
+<title>TesorerIA · Auditoría en Vivo en Stellar Mainnet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/stellar-freighter-api/2.0.0/index.min.js" defer></script>
@@ -58,15 +58,15 @@ h1{margin:0 0 6px;font-size:26px;font-weight:500;letter-spacing:-.01em}
     <span class="pill"><span class="dot"></span>Stellar Public Mainnet · En Producción</span>
   </div>
 
-  <h1>Bóveda Corporativa en Stellar Mainnet</h1>
-  <p class="sub">Las 5 funciones principales de <b>TesorerIA</b> desplegadas y conectadas en vivo sobre <b>Stellar Public Mainnet</b> (<code>TreasuryMainnet</code> y <code>TreasuryMainnetOps</code>) con XLM reales vía SAC.</p>
+  <h1>TesorerIA · Auditoría en Vivo en Stellar Mainnet</h1>
+  <p class="sub">Transparencia y verificación on-chain de las operaciones de bóveda de <b>TesorerIA</b> desplegadas sobre <b>Stellar Public Mainnet</b> (<code>TreasuryMainnet</code> y <code>TreasuryMainnetOps</code>) con liquidación vía Stellar Asset Contract (SAC).</p>
   <div id="roBanner" hidden style="margin:0 0 18px;padding:10px 14px;border:1px solid #cfe0fa;border-radius:8px;background:#e6eefa;color:#123d7d;font-size:13.5px">
     <b>Vista pública de auditoría</b> · Saldos y transacciones consultados en vivo desde Stellar Public Mainnet RPC. Las operaciones de escritura requieren sesión del director.
   </div>
 
   <div class="layout">
     <div class="fn-grid">
-      <!-- Función 1: set_supplier -->
+      <!-- Operación 1: set_supplier -->
       <section class="card" id="card-set-supplier">
         <h2>1. Lista Blanca de Proveedores <span class="fn-tag">set_supplier()</span></h2>
         <p class="desc">Registra o actualiza el tope máximo autorizado por operación para un proveedor en Mainnet.</p>
@@ -78,7 +78,7 @@ h1{margin:0 0 6px;font-size:26px;font-weight:500;letter-spacing:-.01em}
         <div class="msg" id="out1" hidden></div>
       </section>
 
-      <!-- Función 2: pay_invoice -->
+      <!-- Operación 2: pay_invoice -->
       <section class="card" id="card-pay-invoice">
         <h2>2. Liquidación de Factura CFDI <span class="fn-tag">pay_invoice()</span></h2>
         <p class="desc">Verifica lista blanca, tope diario y candado anti-doble pago por folio antes de transferir XLM vía SAC.</p>
@@ -90,7 +90,7 @@ h1{margin:0 0 6px;font-size:26px;font-weight:500;letter-spacing:-.01em}
         <div class="msg" id="out2" hidden></div>
       </section>
 
-      <!-- Función 3: pay_with_tax -->
+      <!-- Operación 3: pay_with_tax -->
       <section class="card" id="card-pay-with-tax">
         <h2>3. Pago con Retención Fiscal SAT <span class="fn-tag">pay_with_tax()</span></h2>
         <p class="desc">Divide atómicamente el pago en Mainnet: neto al proveedor y retención IVA/ISR a la bóveda fiscal.</p>
@@ -102,7 +102,7 @@ h1{margin:0 0 6px;font-size:26px;font-weight:500;letter-spacing:-.01em}
         <div class="msg" id="out3" hidden></div>
       </section>
 
-      <!-- Función 4: batch_payroll -->
+      <!-- Operación 4: batch_payroll -->
       <section class="card" id="card-batch-payroll">
         <h2>4. Dispersión de Nómina en Lote <span class="fn-tag">batch_payroll()</span></h2>
         <p class="desc">Liquida en una sola transacción atómica la quincena de múltiples colaboradores sobre Stellar Mainnet.</p>
@@ -114,7 +114,7 @@ h1{margin:0 0 6px;font-size:26px;font-weight:500;letter-spacing:-.01em}
         <div class="msg" id="out4" hidden></div>
       </section>
 
-      <!-- Función 5: sweep_reserve -->
+      <!-- Operación 5: sweep_reserve -->
       <section class="card" id="card-sweep-reserve">
         <h2>5. Barrido de Reserva de Tesorería <span class="fn-tag">sweep_reserve()</span></h2>
         <p class="desc">Transfiere liquidez excedente desde el contrato operativo hacia la cuenta maestra del director.</p>
